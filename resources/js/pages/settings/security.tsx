@@ -1,0 +1,115 @@
+import { Form, Head } from '@inertiajs/react';
+import { useRef } from 'react';
+import SecurityController from '@/actions/App/Http/Controllers/Settings/SecurityController';
+import InputError from '@/components/input-error';
+import PasswordInput from '@/components/password-input';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { edit } from '@/routes/security';
+
+type Props = {
+    passwordRules: string;
+};
+
+export default function Security(props: Props) {
+    const passwordInput = useRef<HTMLInputElement>(null);
+    const currentPasswordInput = useRef<HTMLInputElement>(null);
+
+    return (
+        <>
+            <Head title="Security" />
+
+            <Form
+                {...SecurityController.update.form()}
+                options={{
+                    preserveScroll: true,
+                }}
+                resetOnError={[
+                    'password',
+                    'password_confirmation',
+                    'current_password',
+                ]}
+                resetOnSuccess
+                onError={(errors) => {
+                    if (errors.password) {
+                        passwordInput.current?.focus();
+                    }
+
+                    if (errors.current_password) {
+                        currentPasswordInput.current?.focus();
+                    }
+                }}
+                className="space-y-5 rounded-md border border-border bg-card p-6"
+            >
+                {({ errors, processing }) => (
+                    <>
+                        <div className="grid gap-2">
+                            <Label htmlFor="current_password">
+                                Current password
+                            </Label>
+                            <PasswordInput
+                                id="current_password"
+                                ref={currentPasswordInput}
+                                name="current_password"
+                                className="h-11 bg-background"
+                                autoComplete="current-password"
+                                placeholder="Enter current password"
+                            />
+                            <InputError message={errors.current_password} />
+                        </div>
+
+                        <div className="grid gap-2">
+                            <Label htmlFor="password">New password</Label>
+                            <PasswordInput
+                                id="password"
+                                ref={passwordInput}
+                                name="password"
+                                className="h-11 bg-background"
+                                autoComplete="new-password"
+                                placeholder="Create a new password"
+                                passwordrules={props.passwordRules}
+                            />
+                            <InputError message={errors.password} />
+                        </div>
+
+                        <div className="grid gap-2">
+                            <Label htmlFor="password_confirmation">
+                                Confirm password
+                            </Label>
+                            <PasswordInput
+                                id="password_confirmation"
+                                name="password_confirmation"
+                                className="h-11 bg-background"
+                                autoComplete="new-password"
+                                placeholder="Repeat new password"
+                                passwordrules={props.passwordRules}
+                            />
+                            <InputError
+                                message={errors.password_confirmation}
+                            />
+                        </div>
+
+                        <Button
+                            disabled={processing}
+                            className="min-h-11 px-5"
+                            data-test="update-password-button"
+                        >
+                            {processing ? 'Updating...' : 'Update password'}
+                        </Button>
+                    </>
+                )}
+            </Form>
+        </>
+    );
+}
+
+Security.layout = {
+    title: 'Security',
+    description: 'Change your password to keep your account protected.',
+    breadcrumbs: [
+        {
+            title: 'Security',
+            href: edit(),
+        },
+    ],
+};
